@@ -1,0 +1,27 @@
+.calendar-container {
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+.crops-list {
+  margin-top: 20px;
+  padding: 15px;
+  background: #f4f4f4;
+  border-radius: 10px;
+  display: inline-block;
+}
+
+.crops-list h3 {
+  color: #2b7a0b;
+}
+
+.crops-list ul {
+  list-style-type: none;
+  padding: 0;
+}
+
+.crops-list li {
+  font-size: 16px;
+  margin: 5px 0;
+}
