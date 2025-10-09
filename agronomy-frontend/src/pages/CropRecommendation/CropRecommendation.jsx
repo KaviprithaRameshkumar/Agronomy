@@ -22,20 +22,29 @@ export default function CropRecommendation() {
     setIsLoading(true);
     setError(null);
     try {
+      console.log('Sending data:', formData);
       const res = await fetch("http://localhost:5000/recommend-crops", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { 
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
         body: JSON.stringify(formData)
       });
       
+      const text = await res.text();
+      console.log('Raw response:', text);
+      
       if (!res.ok) {
-        throw new Error('Failed to get recommendations');
+        throw new Error(`Server error: ${text}`);
       }
       
-      const data = await res.json();
+      const data = JSON.parse(text);
+      console.log('Parsed recommendations:', data);
       setRecommendations(data);
     } catch (err) {
-      setError(err.message);
+      console.error('Error details:', err);
+      setError(err.message || 'Failed to get recommendations. Please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -44,77 +53,103 @@ export default function CropRecommendation() {
   return (
     <div className={styles.cropRecommendation}>
       <h1>Crop Recommendation</h1>
-      <form onSubmit={handleSubmit} className="recommendation-form">
-        <div className="form-group">
+      <form onSubmit={handleSubmit} className={styles.recommendationForm}>
+        <h3>Crop Input</h3>
+        <div className={styles.formGroup}>
+          <label>Soil Type: </label>
           <input 
             name="soiltype" 
-            placeholder="Soil Type (e.g., Clay, Sandy, Loamy)" 
+            placeholder="*(e.g., Clay, Sandy, Loamy)" 
             value={formData.soiltype}
             onChange={handleChange} 
-            required 
+            className={styles.input}
+            required
           />
         </div>
-        <div className="form-group">
+        <div className={styles.formGroup}>
+          <label>Location: </label>
           <input 
             name="location" 
-            placeholder="Location (State/District)" 
+            placeholder="*(e.g., Erode, Salem, Trichy)" 
             value={formData.location}
             onChange={handleChange} 
-            required 
+            className={styles.input}
+            required
           />
         </div>
-        <div className="form-group">
+        <div className={styles.formGroup}>
+          <label>Water Availability: </label>
           <input 
             name="water" 
-            placeholder="Water Availability (Good/Medium/Low)" 
+            placeholder="*(e.g., Good/Medium/Low)" 
             value={formData.water}
             onChange={handleChange} 
-            required 
+            className={styles.input}
+            required
           />
         </div>
-        <div className="form-group">
+        <div className={styles.formGroup}>
+          <label>Investment Amount: (in INR) </label>
           <input 
             name="investment" 
-            placeholder="Investment Amount (in INR)" 
+            placeholder="(e.g., 10000, 23000)" 
             value={formData.investment}
             onChange={handleChange} 
+            className={styles.input}
             type="number"
-            required 
           />
         </div>
-        <div className="form-group">
+        <div className={styles.formGroup}>
+          <label>Farm Area: (in acres) </label>
           <input 
             name="area" 
-            placeholder="Farm Area (in acres)" 
+            placeholder="(e.g., 2, 4.5, 8.35)" 
             value={formData.area}
             onChange={handleChange} 
+            className={styles.input}
             type="number"
-            required 
           />
         </div>
-        <button type="submit" disabled={isLoading}>
+        <button 
+          type="submit" 
+          disabled={isLoading}
+          className={styles.submitButton}
+        >
           {isLoading ? 'Getting Recommendations...' : 'Get Recommendations'}
         </button>
       </form>
 
       {error && (
-        <div className="error-message">
-          Error: {error}
+        <div className={styles.errorMessage}>
+          {error}
         </div>
       )}
 
       {recommendations && (
-        <div className="recommendations">
+        <div className={styles.recommendations}>
           <h2>Recommended Crops</h2>
-          {recommendations.map((crop, index) => (
-            <div key={index} className="recommendation-card">
-              <h3>{crop.cropName}</h3>
-              <p><strong>Estimated Profit:</strong> {crop.estimatedProfit}</p>
-              <p><strong>Why This Crop:</strong> {crop.reasoning}</p>
-              <p><strong>Cultivation Tips:</strong> {crop.cultivationTips}</p>
-              <p><strong>Potential Risks:</strong> {crop.risks}</p>
-            </div>
-          ))}
+          <div className={styles.tableContainer}>
+            <table className={styles.recommendationTable}>
+              <thead>
+                <tr>
+                  <th>Crop Name</th>
+                  <th>Cultivation Tips</th>
+                  <th>Estimated Profit</th>
+                  <th>Reason for Recommendation</th>
+                </tr>
+              </thead>
+              <tbody>
+                {recommendations.map((crop, index) => (
+                  <tr key={index} className={styles.tableRow}>
+                    <td>{crop.cropName}</td>
+                    <td>{crop.cultivationTips}</td>
+                    <td>{crop.estimatedProfit}</td>
+                    <td>{crop.reasoning}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </div>
