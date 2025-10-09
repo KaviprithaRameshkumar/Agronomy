@@ -1,18 +1,16 @@
 .crop-recommendation {
-  max-width: 800px;
+  /* make the container wide enough and centered */
+  width: 100%;
+  max-width: 1200px;
   margin: 2rem auto;
   padding: 2rem;
   background-color: #ffffff;
   border-radius: 8px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  /* ensure child absolute content can overflow visibly when animating */
+  overflow: visible;
 }
-
-.form-group {
-  margin-bottom: 1rem;
-}
-
 .form-group input {
-  width: 100%;
   padding: 0.75rem;
   border: 1px solid #e0e0e0;
   border-radius: 4px;
@@ -44,8 +42,87 @@ button:disabled {
   margin: 1rem 0;
 }
 
+/* Stage container holds the form (above) and the results (behind). */
+.stage {
+  position: relative;
+  width: 100%;
+  min-height: 420px; /* reserve space for table */
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  /* allow the form and results to slide outside the stage bounds so they are not clipped */
+  overflow: visible;
+}
+
+/* Form - sits on top of results. We'll translate it left when submitted. */
+.recommendationForm {
+  position: relative;
+  z-index: 2;
+  background: white;
+  padding: 2rem;
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+  /* smoother, slightly longer slide with eased curve */
+  transition: transform 700ms cubic-bezier(.2,.9,.2,1), box-shadow 320ms ease;
+  will-change: transform, box-shadow;
+}
+
+/* Make inputs and button inside the form animate width when the form shifts */
+.recommendationForm input {
+  width: 500px; /* default width for inputs inside form */
+  transition: width 700ms cubic-bezier(.2,.9,.2,1), padding 300ms ease;
+  will-change: width;
+}
+.recommendationForm button {
+  width: 520px; /* default width for button inside form */
+  transition: width 700ms cubic-bezier(.2,.9,.2,1), background-color 200ms ease;
+  will-change: width;
+}
+
+/* Shift the form left when submitted */
+.formShift {
+  transform: translateX(-70%);
+  box-shadow: 0 12px 28px rgba(0,0,0,0.12);
+}
+
+/* Results (table) positioned behind the form and revealed by sliding in */
 .recommendations {
-  margin-top: 2rem;
+  position: absolute;
+  left: 40%;
+  transform: translateX(-10%);
+  z-index: 1;
+  width: calc(100% - 120px);
+  height: 100%;
+  opacity: 0;
+  /* smoother reveal with a short delay so the form move leads slightly */
+  transition: transform 700ms cubic-bezier(.2,.9,.2,1) 80ms, opacity 520ms ease 120ms;
+  transform-origin: left center;
+  will-change: transform, opacity;
+  /* match form visual style */
+  background: white;
+  padding: 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+  /* anchor for the download button */
+  position: absolute;
+  box-sizing: border-box;
+  overflow: visible;
+}
+
+/* When stage has .submitted, bring the results forward (still behind but visible) */
+.submitted .recommendations {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+/* small stagger for button so it shrinks slightly after inputs */
+.submitted .recommendationForm button {
+  transition-delay: 80ms;
+}
+
+.recommendations h2 {
+  margin-top: 0;
+  color: #2e7d32; /* same green as headings */
 }
 
 .tableContainer {
@@ -101,10 +178,16 @@ button:disabled {
   }
 }
 
-h1 {
+h3{
+  margin-top: 0%;
+    color: #2e7d32;
+}
+
+h1{
   color: #2e7d32;
   text-align: center;
   margin-bottom: 2rem;
+  margin-top: 0%;
 }
 
 label {
@@ -127,7 +210,6 @@ input{
 button {
   width: 540px;
   padding: .8rem;
-
   background-color: #4CAF50;
   color: white;
   border: none;
@@ -135,8 +217,28 @@ button {
   font-size: 1rem;
   cursor: pointer;
   transition: background-color 0.3s ease;
-  margin: 1.5rem 0rem;
+  margin-top: 1.5rem;
 }
-form{
-  margin-left: 12rem;
+
+.downloadButton {
+  display: inline-block;
+  width: 200px;
+  padding: 0.8rem;
+  background: #4CAF50;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background-color 180ms ease, transform 120ms ease;
+  position: absolute;
+  right: 22px;
+  bottom: 22px;
+}
+.downloadButton:disabled {
+  background: #cccccc;
+  cursor: not-allowed;
+}
+.downloadButton:hover:not(:disabled) {
+  background-color: #45a049;
 }

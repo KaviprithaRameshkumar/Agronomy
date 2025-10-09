@@ -12,9 +12,34 @@ export default function CropRecommendation() {
   const [recommendations, setRecommendations] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [submitted, setSubmitted] = useState(false);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleDownload = () => {
+    if (!recommendations || recommendations.length === 0) return;
+    // Build CSV rows with proper escaping
+    const rows = [
+      ["Crop Name", "Cultivation Tips", "Estimated Profit", "Reason for Recommendation"],
+      ...recommendations.map(r => [r.cropName, r.cultivationTips, r.estimatedProfit, r.reasoning])
+    ];
+
+    const csv = rows.map(row => row.map(cell => {
+      const v = cell == null ? '' : String(cell);
+      return '"' + v.replace(/"/g, '""') + '"';
+    }).join(',')).join('\n');
+
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'crop_recommendations.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
   };
 
   const handleSubmit = async (e) => {
@@ -42,6 +67,8 @@ export default function CropRecommendation() {
       const data = JSON.parse(text);
       console.log('Parsed recommendations:', data);
       setRecommendations(data);
+      // trigger animation after recommendations are ready
+      setTimeout(() => setSubmitted(true), 50);
     } catch (err) {
       console.error('Error details:', err);
       setError(err.message || 'Failed to get recommendations. Please try again.');
@@ -53,71 +80,74 @@ export default function CropRecommendation() {
   return (
     <div className={styles.cropRecommendation}>
       <h1>Crop Recommendation</h1>
-      <form onSubmit={handleSubmit} className={styles.recommendationForm}>
-        <h3>Crop Input</h3>
-        <div className={styles.formGroup}>
-          <label>Soil Type: </label>
-          <input 
-            name="soiltype" 
-            placeholder="*(e.g., Clay, Sandy, Loamy)" 
-            value={formData.soiltype}
-            onChange={handleChange} 
-            className={styles.input}
-            required
-          />
-        </div>
-        <div className={styles.formGroup}>
-          <label>Location: </label>
-          <input 
-            name="location" 
-            placeholder="*(e.g., Erode, Salem, Trichy)" 
-            value={formData.location}
-            onChange={handleChange} 
-            className={styles.input}
-            required
-          />
-        </div>
-        <div className={styles.formGroup}>
-          <label>Water Availability: </label>
-          <input 
-            name="water" 
-            placeholder="*(e.g., Good/Medium/Low)" 
-            value={formData.water}
-            onChange={handleChange} 
-            className={styles.input}
-            required
-          />
-        </div>
-        <div className={styles.formGroup}>
-          <label>Investment Amount: (in INR) </label>
-          <input 
-            name="investment" 
-            placeholder="(e.g., 10000, 23000)" 
-            value={formData.investment}
-            onChange={handleChange} 
-            className={styles.input}
-            type="number"
-          />
-        </div>
-        <div className={styles.formGroup}>
-          <label>Farm Area: (in acres) </label>
-          <input 
-            name="area" 
-            placeholder="(e.g., 2, 4.5, 8.35)" 
-            value={formData.area}
-            onChange={handleChange} 
-            className={styles.input}
-            type="number"
-          />
-        </div>
-        <button 
-          type="submit" 
-          disabled={isLoading}
-          className={styles.submitButton}
-        >
-          {isLoading ? 'Getting Recommendations...' : 'Get Recommendations'}
-        </button>
-      </form>
+      <div className={`${styles.stage} ${submitted ? styles.submitted : ''}`}>
+        <form
+          onSubmit={handleSubmit}
+          className={`${styles.recommendationForm} ${submitted ? styles.formShift : ''}`}>
+          <h3>Crop Input</h3>
+          <div className={styles.formGroup}>
+            <label>Soil Type: </label>
+            <input 
+              name="soiltype" 
+              placeholder="*(e.g., Clay, Sandy, Loamy)" 
+              value={formData.soiltype}
+              onChange={handleChange} 
+              className={styles.input}
+              required
+            />
+          </div>
+          <div className={styles.formGroup}>
+            <label>Location: </label>
+            <input 
+              name="location" 
+              placeholder="*(e.g., Erode, Salem, Trichy)" 
+              value={formData.location}
+              onChange={handleChange} 
+              className={styles.input}
+              required
+            />
+          </div>
+          <div className={styles.formGroup}>
+            <label>Water Availability: </label>
+            <input 
+              name="water" 
+              placeholder="*(e.g., Good/Medium/Low)" 
+              value={formData.water}
+              onChange={handleChange} 
+              className={styles.input}
+              required
+            />
+          </div>
+          <div className={styles.formGroup}>
+            <label>Investment Amount: (in INR) </label>
+            <input 
+              name="investment" 
+              placeholder="(e.g., 10000, 23000)" 
+              value={formData.investment}
+              onChange={handleChange} 
+              className={styles.input}
+              type="number"
+            />
+          </div>
+          <div className={styles.formGroup}>
+            <label>Farm Area: (in acres) </label>
+            <input 
+              name="area" 
+              placeholder="(e.g., 2, 4.5, 8.35)" 
+              value={formData.area}
+              onChange={handleChange} 
+              className={styles.input}
+              type="number"
+            />
+          </div>
+          <button 
+            type="submit" 
+            disabled={isLoading}
+            className={styles.submitButton}
+          >
+            {isLoading ? 'Getting Recommendations...' : 'Get Recommendations'}
+          </button>
+        </form>
 
       {error && (
         <div className={styles.errorMessage}>
@@ -150,8 +180,16 @@ export default function CropRecommendation() {
               </tbody>
             </table>
           </div>
+          <button
+            className={styles.downloadButton}
+            onClick={handleDownload}
+            disabled={isLoading || !recommendations || recommendations.length === 0}
+          >
+            Download CSV
+          </button>
         </div>
       )}
+      </div>
     </div>
   );
 }

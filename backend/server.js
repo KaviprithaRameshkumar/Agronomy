@@ -178,12 +178,13 @@ Investment Capacity: ${investment || 'Not specified'} ${investment ? 'INR' : ''}
 Farm Area: ${area || 'Not specified'} ${area ? 'acres' : ''}
 
 RESPONSE REQUIREMENTS:
-1. Recommend exactly 3 suitable crops
+1. Recommend exactly 4 suitable crops
 2. Provide only a JSON array
 3. Do not include any other text or explanations
 4. Do not use markdown formatting
 5. Each crop object must have exactly these fields: cropName, estimatedProfit, reasoning, cultivationTips, risks
-6. Keep all text responses concise and direct
+6. Make sure that each field has less than 9 words
+7. Keep all text responses concise and direct
 
 EXAMPLE FORMAT:
 [
