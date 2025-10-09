@@ -42,9 +42,9 @@ export default function SeasonalCalendar() {
   return (
     <div className="seasonal-calendar">
       <h1>🌾 Seasonal Calendar</h1>
-      
       <form onSubmit={handleSubmit} className="calendar-form">
         <div className="form-group">
+          <label>Enter the Crop name:</label>
           <input
             type="text"
             value={cropName}
@@ -52,10 +52,10 @@ export default function SeasonalCalendar() {
             placeholder="Enter crop name (e.g., Rice, Wheat)"
             required
           />
-          <button type="submit" disabled={isLoading || !cropName}>
+        </div>
+        <button type="submit" disabled={isLoading || !cropName}>
             {isLoading ? 'Loading...' : 'Get Calendar'}
           </button>
-        </div>
       </form>
 
       {error && (
@@ -71,11 +71,14 @@ export default function SeasonalCalendar() {
           <div className="calendar-details">
             <div className="season-block">
               <h3>🌿 Sowing Season</h3>
-              <ul>
-                {calendarData.sowingMonths.map((month, index) => (
-                  <li key={`sowing-${index}`}>{month}</li>
-                ))}
-              </ul>
+              <div className="schedule-item">
+                <h4>Months: {calendarData.sowingMonths.join(", ")}</h4>
+                <p className="schedule-details">Soil moisture and temperature during these months are typically optimal for germination, helping seedlings establish strong roots.</p>
+                <ul className="schedule-benefits">
+                  <li>Improves germination and stand uniformity.</li>
+                  <li>Reduces early pest/disease pressure and increases yield potential.</li>
+                </ul>
+              </div>
             </div>
 
             <div className="season-block">
@@ -102,11 +105,14 @@ export default function SeasonalCalendar() {
 
             <div className="season-block">
               <h3>🌾 Harvesting Season</h3>
-              <ul>
-                {calendarData.harvestingMonths.map((month, index) => (
-                  <li key={`harvest-${index}`}>{month}</li>
-                ))}
-              </ul>
+              <div className="schedule-item">
+                <h4>Months: {calendarData.harvestingMonths.join(", ")}</h4>
+                <p className="schedule-details">Harvesting in these months ensures crops reach ideal moisture and quality for storage and sale, minimizing field losses.</p>
+                <ul className="schedule-benefits">
+                  <li>Reduces post-harvest losses and spoilage.</li>
+                  <li>Maintains quality for better market prices.</li>
+                </ul>
+              </div>
             </div>
           </div>
 

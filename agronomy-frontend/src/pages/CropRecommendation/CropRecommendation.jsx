@@ -165,7 +165,7 @@ export default function CropRecommendation() {
                   <th>Crop Name</th>
                   <th>Cultivation Tips</th>
                   <th>Estimated Profit</th>
-                  <th>Reason for Recommendation</th>
+                  <th>Possible Risks</th>
                 </tr>
               </thead>
               <tbody>
@@ -174,7 +174,7 @@ export default function CropRecommendation() {
                     <td>{crop.cropName}</td>
                     <td>{crop.cultivationTips}</td>
                     <td>{crop.estimatedProfit}</td>
-                    <td>{crop.reasoning}</td>
+                    <td>{crop.risks}</td>
                   </tr>
                 ))}
               </tbody>
