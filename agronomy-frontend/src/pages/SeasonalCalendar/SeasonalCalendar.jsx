@@ -49,13 +49,14 @@ export default function SeasonalCalendar() {
             type="text"
             value={cropName}
             onChange={(e) => setCropName(e.target.value)}
-            placeholder="Enter crop name (e.g., Rice, Wheat)"
+            placeholder="(e.g., Rice, Wheat, Paddy, Potato)"
             required
           />
-        </div>
-        <button type="submit" disabled={isLoading || !cropName}>
+          <button type="submit" disabled={isLoading || !cropName}>
             {isLoading ? 'Loading...' : 'Get Calendar'}
           </button>
+        </div>
+    
       </form>
 
       {error && (

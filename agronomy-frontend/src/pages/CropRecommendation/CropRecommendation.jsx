@@ -140,6 +140,7 @@ export default function CropRecommendation() {
               type="number"
             />
           </div>
+          <br />
           <button 
             type="submit" 
             disabled={isLoading}
