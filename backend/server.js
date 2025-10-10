@@ -70,6 +70,12 @@ app.use((req, res, next) => {
   next();
 });
 
+// --- Marketplace routes (vendor & market) ---
+import vendorRoutes from './routes/vendorRoutes.js';
+import marketRoutes from './routes/marketRoutes.js';
+app.use('/api/vendors', vendorRoutes);
+app.use('/api/market', marketRoutes);
+
 // --- HELPER FUNCTION FOR AI CALL ---
 async function callGemini(prompt) {
   try {
