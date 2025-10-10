@@ -1,107 +1,125 @@
-import { useState } from "react";
-
-const months = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December"
-];
+import React, { useState } from "react";
+import "./SeasonalCalendar.css";
 
 export default function SeasonalCalendar() {
-  const [crop, setCrop] = useState("");
-  const [calendar, setCalendar] = useState([]);
+  const [cropName, setCropName] = useState("");
+  const [calendarData, setCalendarData] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(null);
 
-  const fetchCalendar = async () => {
-    if (!crop) return;
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setError(null);
+
     try {
-      const res = await fetch(`http://localhost:5000/api/calendar/${crop}`);
+      console.log('Sending request for crop:', cropName);
+      const res = await fetch("http://localhost:5000/seasonal-calendar", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify({ cropName })
+      });
+
       const data = await res.json();
-      setCalendar(data.calendar || []);
+      console.log('Received calendar data:', data);
+      
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to fetch calendar data');
+      }
+
+      setCalendarData(data);
     } catch (err) {
-      console.error("Error fetching calendar:", err);
+      console.error('Error fetching calendar:', err);
+      setError(err.message);
+    } finally {
+      setIsLoading(false);
     }
   };
 
-  // 🔑 Convert backend data into lookup by month
-  const taskMap = {};
-  calendar.forEach((item) => {
-    taskMap[item.month.toLowerCase()] = item.task;
-  });
-
   return (
-    <div style={{ padding: "20px", maxWidth: "900px", margin: "0 auto" }}>
-      <h1 style={{ textAlign: "center" }}>📅 Seasonal Calendar</h1>
+    <div className="seasonal-calendar">
+      <h1>🌾 Seasonal Calendar</h1>
+      <form onSubmit={handleSubmit} className="calendar-form">
+        <div className="form-group">
+          <label>Enter the Crop name:</label>
+          <input
+            type="text"
+            value={cropName}
+            onChange={(e) => setCropName(e.target.value)}
+            placeholder="(e.g., Rice, Wheat, Paddy, Potato)"
+            required
+          />
+          <button type="submit" disabled={isLoading || !cropName}>
+            {isLoading ? 'Loading...' : 'Get Calendar'}
+          </button>
+        </div>
+    
+      </form>
 
-      {/* Dropdown */}
-      <div style={{ textAlign: "center", marginBottom: "20px" }}>
-        <label style={{ marginRight: "10px" }}>Select Crop: </label>
-        <select
-          value={crop}
-          onChange={(e) => setCrop(e.target.value)}
-          style={{ padding: "8px", borderRadius: "5px" }}
-        >
-          <option value="">-- Choose a crop --</option>
-          <option value="wheat">Wheat</option>
-          <option value="rice">Rice</option>
-          <option value="maize">Maize</option>
-          <option value="sugarcane">Sugarcane</option>
-          <option value="barley">Barley</option>
-          <option value="pulses">Pulses</option>
-          <option value="oilseeds">Oilseeds</option>
-          <option value="cotton">Cotton</option>
-          <option value="millets">Millets</option>
-        </select>
+      {error && (
+        <div className="error-message">
+          {error}
+        </div>
+      )}
 
-        <button
-          onClick={fetchCalendar}
-          style={{
-            padding: "8px 15px",
-            marginLeft: "10px",
-            background: "#4CAF50",
-            color: "white",
-            border: "none",
-            borderRadius: "5px",
-            cursor: "pointer"
-          }}
-        >
-          Get Calendar
-        </button>
-      </div>
+      {calendarData && (
+        <div className="calendar-result">
+          <h2>🌱 {calendarData.cropName} Growing Calendar</h2>
+          
+          <div className="calendar-details">
+            <div className="season-block">
+              <h3>🌿 Sowing Season</h3>
+              <div className="schedule-item">
+                <h4>Months: {calendarData.sowingMonths.join(", ")}</h4>
+                <p className="schedule-details">Soil moisture and temperature during these months are typically optimal for germination, helping seedlings establish strong roots.</p>
+                <ul className="schedule-benefits">
+                  <li>Improves germination and stand uniformity.</li>
+                  <li>Reduces early pest/disease pressure and increases yield potential.</li>
+                </ul>
+              </div>
+            </div>
 
-      {/* Yearly Grid */}
-      {calendar.length > 0 && (
-        <div style={{ marginTop: "30px" }}>
-          <h2 style={{ textAlign: "center" }}>
-            🌾 Yearly Guide for <span style={{ color: "#4CAF50" }}>{crop}</span>
-          </h2>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(4, 1fr)",
-              gap: "15px",
-              marginTop: "20px"
-            }}
-          >
-            {months.map((month, idx) => {
-              const task = taskMap[month.toLowerCase()];
-              return (
-                <div
-                  key={idx}
-                  style={{
-                    border: "2px solid #ccc",
-                    borderRadius: "10px",
-                    padding: "15px",
-                    textAlign: "center",
-                    background: task ? "#e8f5e9" : "#f9f9f9",
-                    boxShadow: task ? "0 0 10px #4CAF50" : "none",
-                    transition: "0.3s"
-                  }}
-                >
-                  <h3 style={{ margin: "0 0 10px 0" }}>{month}</h3>
-                  <p style={{ fontSize: "14px", color: task ? "#2e7d32" : "#999" }}>
-                    {task || "No activity"}
-                  </p>
+            <div className="season-block">
+              <h3>🧪 Fertilizer Schedule</h3>
+              {calendarData.fertilizerSchedule.map((schedule, index) => (
+                <div key={`fertilizer-${index}`} className="schedule-item">
+                  <h4>{schedule.type}</h4>
+                  <p className="schedule-months">Months: {schedule.months.join(", ")}</p>
+                  <p className="schedule-details">{schedule.details}</p>
                 </div>
-              );
-            })}
+              ))}
+            </div>
+
+            <div className="season-block">
+              <h3>🌡️ Pesticide Schedule</h3>
+              {calendarData.pesticideSchedule.map((schedule, index) => (
+                <div key={`pesticide-${index}`} className="schedule-item">
+                  <h4>{schedule.type}</h4>
+                  <p className="schedule-months">Months: {schedule.months.join(", ")}</p>
+                  <p className="schedule-details">{schedule.details}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="season-block">
+              <h3>🌾 Harvesting Season</h3>
+              <div className="schedule-item">
+                <h4>Months: {calendarData.harvestingMonths.join(", ")}</h4>
+                <p className="schedule-details">Harvesting in these months ensures crops reach ideal moisture and quality for storage and sale, minimizing field losses.</p>
+                <ul className="schedule-benefits">
+                  <li>Reduces post-harvest losses and spoilage.</li>
+                  <li>Maintains quality for better market prices.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div className="calendar-notes">
+            <h3>📝 Notes</h3>
+            <p>{calendarData.notes}</p>
           </div>
         </div>
       )}
